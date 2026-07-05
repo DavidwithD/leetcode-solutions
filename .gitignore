@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Test / misc
+TestResults/
+*.db
+
+# macOS
+.DS_Store
