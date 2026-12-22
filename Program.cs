@@ -1,7 +1,1 @@
-public class Solution
-{
-    public long Func(int[] nums)
-    {
-        return 0;
-    }
-}
+// Console.WriteLine("Test");

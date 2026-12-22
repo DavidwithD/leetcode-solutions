@@ -6,4 +6,35 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>12.0</LangVersion>
   </PropertyGroup>
+
+  <!-- Every problem file (<number>.<name>.cs) defines "Solution".
+       Compile only the most recently modified one. -->
+  <UsingTask TaskName="FindNewestFile" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Newest Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Newest = Files.Length == 0 ? "" : Files
+            .OrderByDescending(f => System.IO.File.GetLastWriteTimeUtc(f.ItemSpec))
+            .First().ItemSpec;
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PickProblem" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <ProblemFile Include="*.*.cs" />
+    </ItemGroup>
+    <FindNewestFile Files="@(ProblemFile)">
+      <Output TaskParameter="Newest" PropertyName="NewestProblem" />
+    </FindNewestFile>
+    <Message Importance="high" Text="Active problem file: $(NewestProblem)" />
+    <ItemGroup>
+      <Compile Remove="@(ProblemFile)" />
+      <Compile Include="$(NewestProblem)" Condition="'$(NewestProblem)' != ''" />
+    </ItemGroup>
+  </Target>
 </Project>
